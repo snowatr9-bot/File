@@ -41,8 +41,11 @@ jobs:
               raise SystemExit(f"Missing archive: {archive}")
 
           target = pathlib.Path("alrafidain-essentials")
+          # The uploaded archive is the initial handoff only. Once extracted source
+          # exists, preserve direct fixes committed to the repository on later runs.
           if target.exists():
-              shutil.rmtree(target)
+              print("Project source already exists; preserving committed source changes.")
+              raise SystemExit(0)
 
           with tempfile.TemporaryDirectory() as tmp:
               tmp_path = pathlib.Path(tmp)
