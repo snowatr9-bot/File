@@ -5,6 +5,7 @@ on:
     paths:
       - "AlRafidain-Essentials_Development-Handoff_2027-01-01 2.zip"
       - ".github/workflows/windows-test.yml"
+      - "alrafidain-essentials/**"
   workflow_dispatch:
 
 permissions:
