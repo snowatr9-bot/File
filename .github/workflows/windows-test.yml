@@ -1,0 +1,128 @@
+name: Extract project and Windows tests
+
+on:
+  push:
+    paths:
+      - "AlRafidain-Essentials_Development-Handoff_2027-01-01 2.zip"
+      - ".github/workflows/windows-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-validation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  extract-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Safely extract uploaded project ZIP
+        shell: pwsh
+        run: |
+          @'
+          import pathlib, shutil, tempfile, zipfile
+
+          archive = pathlib.Path("AlRafidain-Essentials_Development-Handoff_2027-01-01 2.zip")
+          if not archive.is_file():
+              raise SystemExit(f"Missing archive: {archive}")
+
+          target = pathlib.Path("alrafidain-essentials")
+          if target.exists():
+              shutil.rmtree(target)
+
+          with tempfile.TemporaryDirectory() as tmp:
+              tmp_path = pathlib.Path(tmp)
+              with zipfile.ZipFile(archive) as zf:
+                  bad = zf.testzip()
+                  if bad:
+                      raise SystemExit(f"ZIP integrity failure: {bad}")
+                  for info in zf.infolist():
+                      p = pathlib.PurePosixPath(info.filename)
+                      if p.is_absolute() or ".." in p.parts:
+                          raise SystemExit(f"Unsafe ZIP path: {info.filename}")
+                  zf.extractall(tmp_path)
+
+              entries = list(tmp_path.iterdir())
+              source = entries[0] if len(entries) == 1 and entries[0].is_dir() else tmp_path
+              target.mkdir(parents=True)
+              for item in source.iterdir():
+                  if item.name == ".git":
+                      continue
+                  dest = target / item.name
+                  if item.is_dir():
+                      shutil.copytree(item, dest, dirs_exist_ok=True)
+                  else:
+                      shutil.copy2(item, dest)
+
+          print("Extracted project entries:")
+          for item in sorted(target.iterdir()):
+              print(("DIR  " if item.is_dir() else "FILE ") + item.name)
+          '@ | python -
+
+      - name: Commit extracted project into repository
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add alrafidain-essentials
+          if (git diff --cached --quiet) {
+            Write-Host "No extracted source changes to commit."
+          } else {
+            git commit -m "Extract Al-Rafidain Essentials development handoff"
+            git push origin "HEAD:${{ github.ref_name }}"
+          }
+
+      - name: Install core dependencies
+        shell: pwsh
+        working-directory: alrafidain-essentials
+        run: |
+          python -m pip install --upgrade pip
+          if (Test-Path "requirements.txt") {
+            python -m pip install -r requirements.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } else {
+            Write-Error "requirements.txt is missing"
+            exit 1
+          }
+          if (Test-Path "requirements-dev.txt") {
+            python -m pip install -r requirements-dev.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          if (Test-Path "requirements-ai.txt") {
+            python -m pip install -r requirements-ai.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Run complete pytest suite on Windows
+        shell: pwsh
+        working-directory: alrafidain-essentials
+        run: |
+          python -m pytest -q -ra --tb=short 2>&1 | Tee-Object -FilePath ..\windows-pytest.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload Windows test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alrafidain-windows-test-report
+          path: |
+            windows-pytest.log
+            alrafidain-essentials/windows-pytest.log
+          if-no-files-found: warn
+          retention-days: 14
