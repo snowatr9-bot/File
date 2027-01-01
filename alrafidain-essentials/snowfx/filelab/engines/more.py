@@ -151,7 +151,7 @@ class Sqlite(FileEngine):
             if kind(d) != "sqlite":
                 raise Unsupported("not an SQLite database")
             free = int.from_bytes(d[36:40], "big")
-        db = sqlite3.connect(pathlib.Path(path).absolute().as_uri() + "?mode=ro&immutable=1", uri=True)
+        db = sqlite3.connect(pathlib.Path(path).resolve().as_uri() + "?mode=ro", uri=True, timeout=2)
         try:
             rows = db.execute("SELECT type, count(*) FROM sqlite_master GROUP BY type").fetchall()
         finally:
