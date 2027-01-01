@@ -67,6 +67,13 @@ jobs:
                   else:
                       shutil.copy2(item, dest)
 
+          # Flatten the archive's own project-root directory into the target.
+          nested = target / "alrafidain-essentials"
+          if nested.is_dir() and (nested / "requirements.txt").is_file():
+              for item in list(nested.iterdir()):
+                  shutil.move(str(item), str(target / item.name))
+              nested.rmdir()
+
           print("Extracted project entries:")
           for item in sorted(target.iterdir()):
               print(("DIR  " if item.is_dir() else "FILE ") + item.name)
