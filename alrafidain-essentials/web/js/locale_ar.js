@@ -9,7 +9,7 @@ const BASE = {
   "Report Generator": "مولّد التقارير", "Audit Log": "سجل التدقيق", "Settings": "الإعدادات", "Diagnostics": "التشخيص",
   "Dashboard": "لوحة التحكم", "investigations": "قضايا", "evidence items": "عناصر أدلة", "recorded analyses": "تحليلات مسجّلة", "jobs in progress": "مهام قيد التنفيذ",
   "Audit log integrity": "سلامة سجل التدقيق", "Engines available": "المحركات المتاحة", "Recent jobs": "المهام الأخيرة", "Missing external tools": "أدوات خارجية ناقصة",
-  "Sign in": "تسجيل الدخول", "Username": "اسم المستخدم", "Password (≥10 characters)": "كلمة المرور (١٠ أحرف على الأقل)", "First run: create the administrator account.": "التشغيل الأول: أنشئ حساب المدير.",
+  "Sign in": "تسجيل الدخول", "login": "سجّل الدخول من الصفحة الرئيسية أولاً.", "Username": "اسم المستخدم", "Password (≥10 characters)": "كلمة المرور (١٠ أحرف على الأقل)", "First run: create the administrator account.": "التشغيل الأول: أنشئ حساب المدير.",
   "Create admin & sign in": "إنشاء المدير والدخول", "Active investigation": "القضية النشطة", "— no investigation —": "— بلا قضية —", "loading…": "جارٍ التحميل…", "Error: ": "خطأ: ",
   "Report Generator ": "مولّد التقارير", "Investigation": "القضية", "Analyst notes": "ملاحظات المحلل", "Analyst notes (included verbatim)": "ملاحظات المحلل (تُدرج كما هي)",
   "Generate PDF": "إنشاء PDF", "Generate JSON": "إنشاء JSON", "Report language (PDF)": "لغة التقرير (PDF)", "Exports": "الصادرات", "Download": "تنزيل", "Generating…": "جارٍ الإنشاء…", "Created ": "تم إنشاء ",
